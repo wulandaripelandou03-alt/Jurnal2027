@@ -1,0 +1,115 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>2027 Faith &amp; Life Journal</title>
+<meta name="claude:search" content="Jurnal digital 2027 berbahasa Indonesia untuk iPad. Menulis tangan dengan Apple Pencil di jurnal harian, jurnal rohani, perencanaan bulanan, tujuan hidup dan keuangan.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#fbf3ea;--kertas:#fffaf4;--teks:#5b3a46;--rose:#c4808f;--blush:#f6d5da;--lav:#e4d9ef;--emas:#b8954a;--garis:#ead9d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#2a2025;--kertas:#fffaf4;--teks:#f3dfe4;--blush:#5a3d49;--lav:#463c56;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--teks);font:15px Georgia,serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rose);border-radius:18px;padding:7px 12px;min-height:38px}
+button.on{background:var(--blush);border-color:var(--emas);border-width:2px}
+nav,#alat,#sub{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px}
+#atas{position:sticky;top:env(safe-area-inset-top);background:var(--bg);z-index:3;border-bottom:1px solid var(--emas)}
+main{max-width:720px;margin:auto;padding:12px}
+.info{background:var(--lav);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+#kertas{position:relative;background-color:var(--kertas);color:#5b3a46;border:1px solid var(--emas);border-radius:6px 18px 18px 6px;width:100%;overflow:hidden}
+#kertas:after,#kertas:before{content:"✿❀";position:absolute;color:#d99aa8;right:8px;top:4px}#kertas:after{top:auto;bottom:4px;left:8px;right:auto}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.garis{background-image:repeating-linear-gradient(transparent 0 31px,var(--garis) 31px 32px)}
+.titik{background-image:radial-gradient(#d9bfc4 1.3px,transparent 1.5px);background-size:22px 22px}
+.kotak{background-image:linear-gradient(var(--garis) 1px,transparent 1px),linear-gradient(90deg,var(--garis) 1px,transparent 1px);background-size:24px 24px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}.grid button{padding:4px}
+.sampul{text-align:center;border:2px solid var(--emas);border-radius:20px;padding:24px;background:#fdf1e6;color:#6d3f4f}
+.sampul b{display:block;font:64px "Snell Roundhand",Georgia,serif;color:#b8954a}
+</style></head><body>
+<div id="atas"><nav></nav><div id="sub"></div><div id="alat"></div></div><main></main>
+<script>
+const $=s=>document.querySelector(s),BLN="Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split(" ");
+let db,S={},tab="Beranda",sub=0,tgl,bln=0,kitab=0,tool="pena",warna="#222",tebal=3,latar="garis";
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
+const kini=iso(new Date);tgl=kini.startsWith("2027")?kini:"2027-01-01";bln=+tgl.slice(5,7)-1;
+const get=(k,d)=>S[k]??d;
+function put(k,v){S[k]=v;try{db.transaction("s","readwrite").objectStore("s").put(v,k)}catch(e){alertBar()}}
+function alertBar(){$("#sub").textContent="Penyimpanan tidak tersedia: catatan akan hilang saat ditutup."}
+const AYAT=[["Mazmur 23:1","Tuhan memelihara seperti gembala."],["Amsal 3:5-6","Percayakan jalanmu kepada Tuhan."],["Filipi 4:6-7","Bawa kekhawatiran dalam doa."],["Yeremia 29:11","Tuhan punya rancangan penuh harapan."],["Matius 6:33","Utamakan Kerajaan Allah."],["Yesaya 41:10","Jangan takut, Tuhan menyertai."],["Ratapan 3:22-23","Kasih setia-Nya baru tiap pagi."],["Roma 8:28","Tuhan bekerja demi kebaikan."],["Yosua 1:9","Kuatkan dan teguhkan hati."],["Mazmur 118:24","Bersukacitalah atas hari ini."],["1 Tesalonika 5:16-18","Bersukacita, berdoa, bersyukur."],["Matius 11:28","Datanglah dan temukan kelegaan."]];
+const KUT=["Langkah kecil yang setia tetap berarti.","Syukur membuat yang ada terasa cukup.","Doa adalah napas perjalanan.","Hari baru, kesempatan baru.","Bertumbuh tidak harus terburu-buru."];
+const hari=()=>Math.floor(Date.parse(tgl)/864e5);
+const ayat=()=>AYAT[hari()%AYAT.length].join(" — ");
+const P=s=>s.split("|");
+const ROHANI={"Firman":P("Tanggal membaca|Kitab, pasal, dan ayat|Apa yang saya pelajari?|Apa pesan firman Tuhan bagi saya?|Bagaimana saya menerapkannya?"),"Doa":P("Pokok doa|Doa pribadi|Hal yang sedang saya nantikan|Catatan jawaban doa"),"Syukur":P("Tiga hal yang saya syukuri hari ini|Kebaikan Tuhan yang saya alami|Berkat kecil yang sering terlupakan"),"Refleksi Iman":P("Apakah hari ini saya sudah mengutamakan Tuhan?|Apa yang Tuhan ajarkan kepada saya?|Apa yang perlu saya serahkan kepada Tuhan?")};
+const TUJUAN=P("Pertumbuhan iman|Pengembangan diri|Keluarga dan hubungan|Pekerjaan dan karier|Keuangan|Kesehatan dan perawatan diri|Impian dan pengalaman");
+const AKHIR=P("Sepuluh berkat terbesar|Doa-doa yang telah dijawab|Pelajaran hidup terbesar|Tujuan yang tercapai|Tantangan yang dihadapi|Bukti penyertaan Tuhan|Surat untuk diriku di tahun 2028");
+const KITAB="Kejadian 50,Keluaran 40,Imamat 27,Bilangan 36,Ulangan 34,Yosua 24,Hakim-hakim 21,Rut 4,1 Samuel 31,2 Samuel 24,1 Raja-raja 22,2 Raja-raja 25,1 Tawarikh 29,2 Tawarikh 36,Ezra 10,Nehemia 13,Ester 10,Ayub 42,Mazmur 150,Amsal 31,Pengkhotbah 12,Kidung Agung 8,Yesaya 66,Yeremia 52,Ratapan 5,Yehezkiel 48,Daniel 12,Hosea 14,Yoel 3,Amos 9,Obaja 1,Yunus 4,Mikha 7,Nahum 3,Habakuk 3,Zefanya 3,Hagai 2,Zakharia 14,Maleakhi 4,Matius 28,Markus 16,Lukas 24,Yohanes 21,Kisah Para Rasul 28,Roma 16,1 Korintus 16,2 Korintus 13,Galatia 6,Efesus 6,Filipi 4,Kolose 4,1 Tesalonika 5,2 Tesalonika 3,1 Timotius 6,2 Timotius 4,Titus 3,Filemon 1,Ibrani 13,Yakobus 5,1 Petrus 5,2 Petrus 3,1 Yohanes 5,2 Yohanes 1,3 Yohanes 1,Yudas 1,Wahyu 22".split(",").map(x=>{const i=x.lastIndexOf(" ");return[x.slice(0,i),+x.slice(i+1)]});
+function el(t,h,c){const e=document.createElement(t);e.innerHTML=h;if(c)e.className=c;return e}
+const btn=(t,f,on)=>{const b=el("button",t,on?"on":"");b.onclick=f;return b};
+const M=()=>$("main");
+const info=h=>M().append(el("div",h,"info"));
+let cur,undo=[],redo=[],cv,cx,sel=[],H;
+function sheet(id,judul,bagian,tinggi=220){
+ cur={id,judul,bagian,tinggi};H=80+bagian.length*tinggi;undo=[];redo=[];sel=[];
+ const k=el("div","",latar);k.id="kertas";k.style.aspectRatio="1000/"+H;cv=el("canvas","");cv.width=1000;cv.height=H;cx=cv.getContext("2d");k.append(cv);M().append(k);bind();gambar()}
+function judulPage(c,g){g.fillStyle="#a85f72";g.font="bold 34px Georgia";g.fillText(c.judul,30,52);g.font="25px Georgia";c.bagian.forEach((b,i)=>g.fillText("✿ "+b,30,105+i*c.tinggi))}
+function strokes(g,list){for(const s of list){g.save();
+ if(s.t=="s"){g.font="56px serif";g.fillText(s.e,s.p[0][0]-28,s.p[0][1]+20)}
+ else if(s.t=="washi"||s.t=="memo"){g.globalAlpha=s.t=="washi"?.55:.9;g.fillStyle=s.t=="washi"?"#d9a7b8":"#fff1a8";const[x,y]=s.p[0];g.fillRect(x-130,y-(s.t=="washi"?22:90),260,s.t=="washi"?44:180)}
+ else{g.lineCap=g.lineJoin="round";g.strokeStyle=s.c;g.lineWidth=s.w;if(s.t=="stabilo"){g.globalAlpha=.35;g.lineWidth=s.w*6}if(s.t=="hapus"){g.globalCompositeOperation="destination-out";g.lineWidth=s.w*8}g.beginPath();s.p.forEach((q,i)=>g[i?"lineTo":"moveTo"](...q));if(s.p.length<2)g.lineTo(s.p[0][0]+.1,s.p[0][1]);g.stroke()}
+ g.restore()}}
+function gambar(){const lap=document.createElement("canvas");lap.width=1000;lap.height=H;const g=lap.getContext("2d");strokes(g,get(cur.id,[]));cx.clearRect(0,0,1000,H);judulPage(cur,cx);cx.drawImage(lap,0,0);cx.strokeStyle="#b8954a";for(const s of sel)cx.strokeRect(s.p[0][0]-15,s.p[0][1]-15,30,30)}
+function simpan(list){undo.push(get(cur.id,[]));redo=[];put(cur.id,list);put("m:"+cur.id,{judul:cur.judul,bagian:cur.bagian,tinggi:cur.tinggi});gambar()}
+let pena=false;
+function bind(){let s,a,asal;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*1000/r.width),Math.round((e.clientY-r.top)*H/r.height)]};
+ cv.addEventListener("touchstart",e=>{if(e.touches[0].touchType=="stylus"||!pena)e.preventDefault()},{passive:false});
+ cv.onpointerdown=e=>{if(e.pointerType=="pen")pena=true;if(pena&&e.pointerType=="touch")return;cv.setPointerCapture(e.pointerId);a=pos(e);
+  if(tool=="pilih"){asal=get(cur.id,[])}else if(["s","washi","memo"].includes(tool.split(":")[0])){const[t,x]=tool.split(":");simpan([...get(cur.id,[]),{t,e:x,p:[a]}])}else s={t:tool,c:warna,w:tebal,p:[a]}};
+ cv.onpointermove=e=>{if(!a)return;const q=pos(e);if(s){s.p.push(q);if(s.t=="hapus"){const l=get(cur.id,[]);S[cur.id]=[...l,s];gambar();S[cur.id]=l}else{strokes(cx,[{...s,p:s.p.slice(-2)}])}}else if(asal&&sel.length){const d=[q[0]-a[0],q[1]-a[1]];S[cur.id]=asal.map(o=>sel.includes(o)?{...o,p:o.p.map(z=>[z[0]+d[0],z[1]+d[1]])}:o);gambar()}else if(asal){gambar();cx.strokeRect(a[0],a[1],q[0]-a[0],q[1]-a[1])}};
+ cv.onpointerup=cv.onpointercancel=e=>{if(!a)return;const q=pos(e);if(s){simpan([...get(cur.id,[]),s])}else if(asal){if(sel.length){const n=S[cur.id];S[cur.id]=asal;sel=[];simpan(n)}else{sel=asal.filter(o=>o.p.some(z=>(z[0]-a[0])*(z[0]-q[0])<=0&&(z[1]-a[1])*(z[1]-q[1])<=0));gambar()}}s=a=asal=null}}
+function alat(){const x=$("#alat");x.innerHTML="";
+ for(const[t,n]of[["pena","✒️ Pena"],["stabilo","🖍️ Stabilo"],["hapus","Hapus"],["pilih","Pilih & pindah"]])x.append(btn(n,()=>{tool=t;sel=[];alat()},tool==t));
+ const pil=(arr,val,f)=>{const s=el("select",arr.map(([v,n])=>`<option value="${v}">${n}</option>`).join(""));s.value=val;s.onchange=()=>f(s.value);x.append(s)};
+ pil([["#222","Hitam"],["#e0558a","Pink"],["#c8313b","Merah"],["#2f62b5","Biru"],["#7b4fb0","Ungu"],["#3d8a55","Hijau"],["#7a4e32","Cokelat"],["#f7a8c4","Pastel pink"],["#ffe77a","Pastel kuning"],["#a9dcc0","Pastel mint"],["#c9b6ee","Pastel lavender"]],warna,v=>warna=v);
+ pil([[2,"Tipis"],[3,"Sedang"],[6,"Tebal"],[10,"Sangat tebal"]],tebal,v=>tebal=+v);
+ pil([["","Dekorasi"],["s:🌸","Bunga"],["s:🌷","Tulip"],["s:💗","Hati"],["s:⭐","Bintang"],["s:🦋","Doodle kupu-kupu"],["washi","Washi tape"],["memo","Catatan tempel"]],"",v=>{if(v)tool=v});
+ pil([["garis","Bergaris"],["titik","Titik"],["kotak","Kotak"],["polos","Polos"]],latar,v=>{latar=v;put("latar",v);$("#kertas")&&($("#kertas").className=v)});
+ x.append(btn("↶ Batalkan",()=>{if(undo.length){redo.push(get(cur.id,[]));put(cur.id,undo.pop());sel=[];gambar()}}),btn("↷ Ulangi",()=>{if(redo.length){undo.push(get(cur.id,[]));put(cur.id,redo.pop());gambar()}}))}
+function pilih(list,i,f){list.forEach((n,j)=>$("#sub").append(btn(n,()=>{f(j);render()},i==j)))}
+function tanggal(){const d=el("input","");d.type="date";d.min="2027-01-01";d.max="2027-12-31";d.value=tgl;d.onchange=()=>{if(d.value){tgl=d.value;render()}};M().append(d)}
+function isian(k,label,type="number"){const l=el("label",label+" "),i=el("input","");i.type=type;i.value=get(k,"");i.onchange=()=>{put(k,i.value);render()};l.append(i);l.style.display="block";M().append(l)}
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+const PAGES={
+Beranda(){const n=Object.keys(S).filter(k=>k.startsWith("h:")&&S[k].length).length;
+ info(`<h2>Halo, ${get("nama","Sahabat").replace(/</g,"&lt;")} 🌸</h2>${new Date(tgl+"T12:00").toLocaleDateString("id-ID",{dateStyle:"full"})}<p>📖 ${ayat()}<p>“${KUT[hari()%KUT.length]}”<p>Perjalanan 2027: ${n}/365 hari terisi<br><progress max="365" value="${n}"></progress>`);
+ isian("nama","Nama saya","text");sheet("b:"+tgl,"Hari ini",["Target hari ini","Tiga hal yang disyukuri","Doa hari ini"])},
+"Jurnal Harian"(){tanggal();info("📖 "+ayat());sheet("h:"+tgl,"Jurnal "+tgl,P("Ayat firman Tuhan hari ini|Hal yang saya syukuri|Doa saya hari ini|Tiga prioritas hari ini|Catatan kegiatan|Hal yang saya pelajari|Kebaikan Tuhan hari ini|Refleksi sebelum tidur"))},
+"Jurnal Rohani"(){const n=[...Object.keys(ROHANI),"Baca Alkitab"];pilih(n,sub,j=>sub=j);
+ if(sub<4){tanggal();return sheet("r"+sub+":"+tgl,n[sub]+" "+tgl,ROHANI[n[sub]])}
+ const total=KITAB.reduce((a,k)=>a+k[1],0),baca=KITAB.reduce((a,k,i)=>a+get("c"+i,[]).length,0);info(`Progres: ${baca}/${total} pasal<br><progress max="${total}" value="${baca}"></progress>`);
+ const s=el("select",KITAB.map((k,i)=>`<option value="${i}">${i<39?"PL":"PB"} · ${k[0]} (${get("c"+i,[]).length}/${k[1]})</option>`).join(""));s.value=kitab;s.onchange=()=>{kitab=+s.value;render()};M().append(s);
+ const g=el("div","","grid");for(let p=1;p<=KITAB[kitab][1];p++){const c=get("c"+kitab,[]);g.append(btn(p,()=>{put("c"+kitab,c.includes(p)?c.filter(v=>v!=p):[...c,p]);render()},c.includes(p)))}M().append(g);sheet("k"+kitab,"Pemahaman "+KITAB[kitab][0],["Catatan"],500)},
+"Perencanaan"(){pilih(BLN.map(b=>b.slice(0,3)),bln,j=>bln=j);const g=el("div","","grid");"Min Sen Sel Rab Kam Jum Sab".split(" ").forEach(h=>g.append(el("b",h)));for(let i=new Date(2027,bln,1).getDay();i--;)g.append(el("i",""));for(let d=1;d<=new Date(2027,bln+1,0).getDate();d++){const t=iso(new Date(2027,bln,d));g.append(btn(d,()=>{tgl=t;tab="Jurnal Harian";render()},get("h:"+t,[]).length))}M().append(g);
+ sheet("p"+bln,BLN[bln]+" 2027",P("Ayat tema bulan ini|Target rohani|Target pribadi|Target keluarga|Target pekerjaan|Target keuangan|Pokok doa bulan ini|Catatan penting|Evaluasi akhir bulan"),180)},
+"Tujuan Hidup"(){pilih(TUJUAN,sub,j=>sub=j);sheet("t"+sub,TUJUAN[sub],P("Tujuan saya|Alasan|Langkah nyata|Target waktu|Perkembangan"))},
+"Keuangan"(){pilih(BLN.map(b=>b.slice(0,3)),bln,j=>bln=j);const k="u"+bln,l=get(k,[]),sum=j=>l.filter(t=>t[0]==j).reduce((a,t)=>a+t[2],0),keluar=sum("Pengeluaran")+sum("Persembahan");
+ info(`Pemasukan ${rp(sum("Pemasukan"))}<br>Pengeluaran ${rp(sum("Pengeluaran"))}<br>Persembahan ${rp(sum("Persembahan"))}<br><b>Sisa ${rp(sum("Pemasukan")-keluar)}</b><br>Sisa anggaran ${rp(+get("ag"+bln,0)-keluar)}`);
+ const f=el("div",`<select><option>Pemasukan<option>Pengeluaran<option>Persembahan</select> <input placeholder="Keterangan"> <input type="number" min="0" placeholder="Jumlah">`);const[j,n,v]=f.children;f.append(btn("Tambah",()=>{if(+v.value>0){put(k,[...l,[j.value,n.value,+v.value]]);render()}}));M().append(f);
+ l.forEach((t,i)=>{const r=el("div","");r.textContent=`${t[0]} · ${t[1]} · ${rp(t[2])} `;r.append(btn("Hapus",()=>{put(k,l.filter((_,x)=>x!=i));render()}));M().append(r)});
+ isian("ag"+bln,"Anggaran bulan ini");isian("target","Target tabungan");isian("tabung","Tabungan terkumpul");isian("darurat","Dana darurat");sheet("e"+bln,"Evaluasi keuangan "+BLN[bln],["Catatan evaluasi"],450)},
+"Kenangan"(){const n=["Sampul","Momen","Penutup Tahun","Cadangan & PDF"];pilih(n,sub,j=>sub=j);
+ if(sub==0)M().append(el("div",`✿ ❀ ✿<b>2027</b><h2>Faith &amp; Life Journal</h2>IMAN • SYUKUR • TUJUAN<p><i>“Berjalan Bersama Tuhan, Satu Hari Demi Satu Hari.”</i><p>✿ ❀ ✿`,"sampul"));
+ if(sub==1)sheet("momen:"+bln,"Kenangan "+BLN[bln],["Momen indah","Orang yang saya syukuri","Cerita"],320);
+ if(sub==2)sheet("akhir","Refleksi Akhir Tahun",AKHIR,380);
+ if(sub==3){const f=el("input","");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());for(const k in d)put(k,d[k]);info("Data berhasil dipulihkan.")}catch(e){info("Berkas cadangan tidak dapat dibaca.")}};
+  M().append(btn("Cadangkan data",()=>kirim(new Blob([JSON.stringify(S)]),"cadangan-jurnal-2027.json")),btn("Ekspor jurnal ke PDF",pdf),el("p","Pulihkan dari cadangan:"),f)}}};
+async function kirim(b,n){const f=new File([b],n,{type:b.type||"application/json"});if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});const a=el("a","");a.href=URL.createObjectURL(f);a.download=n;a.click()}
+function pdf(){const ids=Object.keys(S).filter(k=>k.startsWith("m:")&&get(k.slice(2),[]).length).sort();if(!ids.length)return info("Belum ada halaman yang ditulis.");
+ const parts=[],off=[];let len=0;const add=x=>{const u=typeof x=="string"?new TextEncoder().encode(x):x;parts.push(u);len+=u.length};const obj=(n,d,bin)=>{off[n]=len;add(n+" 0 obj\n"+d+"\n");if(bin){add("stream\n");add(bin);add("\nendstream\n")}add("endobj\n")};
+ add("%PDF-1.4\n");ids.forEach((k,i)=>{const m=S[k],h=80+m.bagian.length*m.tinggi,c=document.createElement("canvas"),l=document.createElement("canvas");c.width=l.width=1000;c.height=l.height=h;const g=c.getContext("2d");g.fillStyle="#fffaf4";g.fillRect(0,0,1000,h);judulPage(m,g);strokes(l.getContext("2d"),S[k.slice(2)]);g.drawImage(l,0,0);
+  const j=Uint8Array.from(atob(c.toDataURL("image/jpeg",.8).split(",")[1]),x=>x.charCodeAt(0)),n=3+i*3,w=500,t=h/2;
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${t}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);obj(n+1,`<</Type/XObject/Subtype/Image/Width 1000/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>`,j);const s=`q ${w} 0 0 ${t} 0 0 cm /I Do Q`;obj(n+2,`<</Length ${s.length}>>`,s)});
+ obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Count ${ids.length}/Kids[${ids.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`);
+ const x=len,N=3+ids.length*3;add(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)add(String(off[i]).padStart(10,0)+" 00000 n \n");add(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);kirim(new Blob(parts,{type:"application/pdf"}),"jurnal-2027.pdf")}
+function render(){const n=$("nav");n.innerHTML="";Object.keys(PAGES).forEach(t=>n.append(btn(t,()=>{tab=t;sub=0;render();scrollTo(0,0)},tab==t)));$("#sub").innerHTML="";M().innerHTML="";cur=null;PAGES[tab]();$("#alat").style.display=cur?"":"none";if(!db)alertBar()}
+function mulai(){latar=get("latar","garis");alat();render()}
+try{const r=indexedDB.open("jurnal2027",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onerror=mulai;r.onsuccess=()=>{db=r.result;const c=db.transaction("s").objectStore("s").openCursor();c.onsuccess=()=>{const k=c.result;if(k){S[k.key]=k.value;k.continue()}else mulai()}}}catch(e){mulai()}
+navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.();
+</script></body></html>
